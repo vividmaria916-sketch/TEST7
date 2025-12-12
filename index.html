@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>인재양성과정 리더십 유형 테스트</title>
+  <meta name="description" content="인재양성과정 리더십 유형 테스트 (Achiever / Collaborator / Planner / Learner)" />
+  <style>
+    /* Samsung-ish clean UI: neutral grays + deep blue accent */
+    :root{
+      --bg:#f6f8fb;
+      --card:#ffffff;
+      --muted:#6b7280;
+      --accent:#0f4c81; /* deep blue */
+      --accent-2:#1066b1;
+      --glass: rgba(15,76,129,0.06);
+      --radius:12px;
+      --shadow: 0 6px 18px rgba(16,22,40,0.08);
+      font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans KR","Helvetica Neue",Arial;
+    }
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--bg),#ffffff);} 
+    .wrap{max-width:920px;margin:28px auto;padding:20px;} 
+
+    header{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+    .logo{width:64px;height:64px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:18px;box-shadow:var(--shadow)}
+    h1{margin:0;font-size:20px;color:#0b2b45}
+    p.lead{margin:4px 0 0;color:var(--muted);font-size:13px}
+
+    .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+
+    .instructions{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+    .legend{font-size:13px;color:var(--muted)}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+    .question{padding:12px;border-radius:10px;background:var(--glass);display:flex;align-items:center;justify-content:space-between}
+    .qtext{font-size:14px;color:#07243a;margin-right:12px;flex:1}
+    .options{display:flex;gap:6px;align-items:center}
+    .opt{display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--muted)}
+    input[type=radio]{accent-color:var(--accent)}
+
+    .progress{height:8px;background:#e6eef9;border-radius:8px;overflow:hidden;margin-bottom:14px}
+    .progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));width:0%}
+
+    .footer{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:16px}
+    .btn{background:var(--accent);color:white;padding:10px 14px;border-radius:10px;border:0;cursor:pointer;font-weight:600}
+    .btn.secondary{background:transparent;color:var(--accent);border:1px solid rgba(15,76,129,0.12)}
+
+    /* result styles */
+    .result-header{display:flex;align-items:center;gap:12px}
+    .result-type{font-size:18px;color:var(--accent);font-weight:700}
+
+    table{width:100%;border-collapse:collapse;margin-top:12px}
+    th,td{padding:10px;text-align:left;border-bottom:1px solid #eef3fb}
+    th{color:var(--muted);font-size:13px}
+
+    /* responsive */
+    @media (max-width:720px){.grid{grid-template-columns:1fr}.logo{width:52px;height:52px}.wrap{padding:12px;margin:14px}} 
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">MC</div>
+      <div>
+        <h1>인재양성과정 리더십 유형 테스트</h1>
+        <p class="lead">아래 각 문항에 대해 1~5점을 선택해주세요. (·총 40문항 · 소요시간 약 4~7분)</p>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- Test Page -->
+      <section id="testPage" class="card">
+        <div class="progress" aria-hidden><i id="progressBar"></i></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div style="font-weight:700">문항 1 ~ 40</div>
+          <div style="color:var(--muted);font-size:13px">응답: 1(전혀) ~ 5(매우 그렇다)</div>
+        </div>
+
+        <form id="quizForm">
+          <div class="grid" id="questions">
+            <!-- Questions injected by JS -->
+          </div>
+
+          <div class="footer">
+            <div style="font-size:13px;color:var(--muted)">모든 문항에 응답해야 결과를 확인할 수 있습니다.</div>
+            <div>
+              <button type="button" class="btn secondary" ON-CLICK="resetForm()">초기화</button>
+              <button type="submit" class="btn">결과 보기</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- Result Page -->
+      <section id="resultPage" class="card" style="display:none;margin-top:18px">
+        <div class="result-header">
+          <div style="width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:18px">MC</div>
+          <div>
+            <div style="font-size:13px;color:var(--muted)">결과</div>
+            <div style="font-size:18px;font-weight:800">당신의 리더십 타입은?</div>
+            <div id="topType" class="result-type">-</div>
+          </div>
+        </div>
+
+        <div id="resultSummary" style="margin-top:14px;color:#123;line-height:1.5"></div>
+
+        <h3 style="margin-top:18px;margin-bottom:6px">유형별 점수 (내림차순)</h3>
+        <table id="scoreTable" aria-live="polite">
+          <thead><tr><th>순위</th><th>유형</th><th>점수</th><th>설명</th></tr></thead>
+          <tbody></tbody>
+        </table>
+
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+          <button class="btn secondary" ON-CLICK="goBack()">테스트 다시하기</button>
+        </div>
+      </section>
+    </main>
+
+    <footer style="margin-top:14px;text-align:center;color:var(--muted);font-size:13px">
+      © Multicampus
+    </footer>
+  </div>
+
+  <script>
+    // Questions text array (1..40)
+    const QUESTIONS = [
+      "1번 나는 업무를 시작할 때 명확한 목표와 기한을 설정하려 한다.",
+      "2번 당장 실행 가능한 방법을 우선적으로 찾는 편이다.",
+      "3번 빠르게 결과를 만들어내는 것에 만족감을 느낀다.",
+      "4번 실행력이 떨어지는 팀원에게 직접적인 피드백을 주는 것이 필요하다고 생각한다.",
+      "5번 업무의 완성도보다 마감 내 결과물을 제출하는 것이 중요하다.",
+      "6번 회의나 의사결정에서 빠르게 결론을 내는 것을 선호한다.",
+      "7번 업무 중 팀원들에게 명확한 지시와 기대치를 전달하려 노력한다.",
+      "8번 목표 달성을 위해 다소 무리한 추진도 감수하는 편이다.",
+      "9번 문제가 생기면 감정보다 해결책을 먼저 찾는다.",
+      "10번 내가 나서서 일을 진두지휘할 때 팀의 성과가 높아지는 경우가 많다.",
+      "11번 나는 동료들과의 관계가 업무만큼 중요하다고 생각한다.",
+      "12번 같이 일하는 사람들의 분위기나 감정을 민감하게 살핀다.",
+      "13번 혼자보다 함께 일할 때 동기부여가 더 잘 된다.",
+      "14번 갈등이 생겼을 때 감정적 충돌을 줄이기 위해 중재자 역할을 맡는다.",
+      "15번 감사 인사나 격려의 말을 자주 전하는 편이다.",
+      "16번 회의나 대화 중 사람들의 말하지 않은 뉘앙스까지 파악하려 한다.",
+      "17번 갈등이 생기면 관계를 해치지 않도록 조심스럽게 접근한다.",
+      "18번 팀의 소통 분위기를 부드럽게 만드는 데 신경을 쓴다.",
+      "19번 팀 내 분위기나 팀원 간 관계를 더 좋게 만들기 위한 행동을 자주 한다.",
+      "20번 팀원들이 편안하게 느끼도록 정서적 분위기를 조성하려 한다.",
+      "21번 업무를 시작하기 전에 전체 흐름과 계획을 먼저 세운다.",
+      "22번 장기 일정을 스스로 정리해두는 편이다.",
+      "23번 갑작스러운 요청보다는 미리 계획된 일정 내 일을 선호한다.",
+      "24번 업무의 우선순위를 정리해서 실천하려 노력한다.",
+      "25번 어떤 일을 할 때 그 이유와 배경을 먼저 이해하려 한다.",
+      "26번 일을 시작하기 전에 전체 구조와 흐름을 먼저 설계한다.",
+      "27번 반복되는 문제를 시스템적으로 해결하려는 편이다.",
+      "28번 회의나 업무 프로세스를 정형화하고 표준을 만드는 걸 선호한다.",
+      "29번 팀원들이 업무를 혼란없이 따라올 수 있도록 체계를 만든다.",
+      "30번 감에 의존하기보다는 데이터와 구조에 기반한 판단을 선호한다.",
+      "31번 새로운 시도나 도전을 통해 배우는 데 가치를 둔다.",
+      "32번 실수를 하더라도 그 안에서 배울 점을 찾으려고 한다.",
+      "33번 실패보다 배움의 기회를 놓치는 것을 더 두려워한다.",
+      "34번 반복적인 업무보다 배움이 있는 과제를 선호한다.",
+      "35번 평소 다양한 정보나 지식에 호기심을 가지는 편이다.",
+      "36번 팀원에게 바로 답을 주기보다는 스스로 생각해보도록 질문한다.",
+      "37번 대화할 때 판단 없이 먼저 경청하려고 노력한다.",
+      "38번 팀원 개개인의 성장 목표에 관심이 많다.",
+      "39번 단기 성과보다 장기적 역량 개발을 중효하게 여긴다.",
+      "40번 [함께 성장하자]는 메시지를 자주 팀원에게 전달한다."
+    ];
+
+    const TYPES = [
+      {id:'Achiever', label:'Achiever', desc:'목표 지향적이고 실행력으로 성과를 만드는 유형입니다.'},
+      {id:'Collaborator', label:'Collaborator', desc:'관계 중심으로 팀의 결속과 협업을 이끌어내는 유형입니다.'},
+      {id:'Planner', label:'Planner', desc:'체계적 계획과 구조로 안정적인 결과를 만드는 유형입니다.'},
+      {id:'Learner', label:'Learner', desc:'학습과 성장에 가치를 두고 팀의 역량 개발을 중시하는 유형입니다.'}
+    ];
+
+    // Render questions
+    const qContainer = document.getElementById('questions');
+    QUESTIONS.forEach((q,i)=>{
+      const idx = i+1;
+      const div = document.createElement('div');div.className='question';
+      const left = document.createElement('div');left.className='qtext';left.textContent=q;
+      const right = document.createElement('div');right.className='options';
+      for(let v=1;v<=5;v++){
+        const opt = document.createElement('label');opt.className='opt';
+        const r = document.createElement('input');r.type='radio';r.name='q'+idx;r.value=String(v);
+        const span = document.createElement('span');span.textContent=v;span.style.fontSize='13px';
+        opt.appendChild(r);opt.appendChild(span);
+        right.appendChild(opt);
+      }
+      div.appendChild(left);div.appendChild(right);
+      qContainer.appendChild(div);
+    });
+
+    // progress update
+    const form = document.getElementById('quizForm');
+    form.addEventListener('change', updateProgress);
+    function updateProgress(){
+      const total = 40;
+      let answered = 0;
+      for(let i=1;i<=total;i++){
+        if(document.querySelector('input[name=q'+i+']:checked')) answered++;
+      }
+      const pct = Math.round((answered/total)*100);
+      document.getElementById('progressBar').style.width = pct+ '%';
+    }
+
+    // submit
+    form.addEventListener('submit',function(e){
+      e.preventDefault();
+      const answers = [];
+      for(let i=1;i<=40;i++){
+        const el = document.querySelector('input[name=q'+i+']:checked');
+        if(!el){ alert('모든 문항에 답해주세요. 현재 '+i+'번 문항이 비어있습니다.');
+          // scroll to question
+          document.querySelector('[name=q'+i+']').scrollIntoView({behavior:'smooth',block:'center'});
+          return;
+        }
+        answers.push(Number(el.value));
+      }
+      const sums = {
+        Achiever: sumRange(answers,0,9),
+        Collaborator: sumRange(answers,10,19),
+        Planner: sumRange(answers,20,29),
+        Learner: sumRange(answers,30,39)
+      };
+      showResult(sums);
+    });
+
+    function sumRange(arr,from,to){
+      let s=0;for(let i=from;i<=to;i++)s+=arr[i];return s;
+    }
+
+    function showResult(sums){
+      // build sorted array
+      const table = [];
+      for(const t of TYPES){ table.push({id:t.id,label:t.label,desc:t.desc,score:sums[t.id]||0}); }
+      table.sort((a,b)=>b.score-a.score|| (a.id>b.id?1:-1));
+
+      // determine top (first)
+      const top = table[0];
+      document.getElementById('topType').textContent = top.label + ' ('+top.score+'점)';
+      document.getElementById('resultSummary').innerHTML = `<strong>${top.label}</strong> — ${top.desc}`;
+
+      // populate table
+      const tbody = document.querySelector('#scoreTable tbody'); tbody.innerHTML='';
+      table.forEach((r,i)=>{
+        const tr = document.createElement('tr');
+        const rankTd = document.createElement('td'); rankTd.textContent = (i+1)+'위';
+        const typeTd = document.createElement('td'); typeTd.textContent = r.label;
+        const scoreTd = document.createElement('td'); scoreTd.textContent = r.score + '점';
+        const descTd = document.createElement('td'); descTd.textContent = r.desc;
+        tr.appendChild(rankTd);tr.appendChild(typeTd);tr.appendChild(scoreTd);tr.appendChild(descTd);
+        tbody.appendChild(tr);
+      });
+
+      // switch views
+      document.getElementById('testPage').style.display='none';
+      document.getElementById('resultPage').style.display='block';
+      // scroll to top
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    function goBack(){
+      document.getElementById('resultPage').style.display='none';
+      document.getElementById('testPage').style.display='block';
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    function resetForm(){
+      form.reset();updateProgress();
+      // scroll top
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    function downloadResult(){
+      const topText = document.getElementById('topType').textContent;
+      const rows = Array.from(document.querySelectorAll('#scoreTable tbody tr')).map(tr=>{
+        const cells = tr.querySelectorAll('td'); return cells[0].textContent + '\t' + cells[1].textContent + '\t' + cells[2].textContent + '\t' + cells[3].textContent;
+      }).join('\n');
+      const txt = `인재양성과정 리더십 유형 테스트 결과\n제공: Multicampus\n\n${topText}\n\n유형별 점수:\n순위\t유형\t점수\t설명\n${rows}`;
+      const blob = new Blob([txt],{type:'text/plain;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'leadership_result.txt'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    }
+
+    // initial progress
+    updateProgress();
+  </script>
+</body>
+</html>
